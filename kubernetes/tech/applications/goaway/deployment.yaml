@@ -38,7 +38,7 @@ spec:
               mountPath: /config
       containers:
         - name: goaway
-          image: pommee/goaway:0.63.17
+          image: proxy.dockerhub.svc/pommee/goaway:0.63.17
           imagePullPolicy: Always
           env:
             - name: DNS_PORT
