@@ -39,7 +39,7 @@ spec:
       containers:
         - name: goaway
           image: pommee/goaway:0.63.17
-          imagePullPolicy: Always
+          imagePullPolicy: IfNotPresent
           env:
             - name: DNS_PORT
               value: "53"
