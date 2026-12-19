@@ -16,6 +16,8 @@ spec:
     metadata:
       labels:
         app: nora
+      annotations:
+        platform.agrrh.com/preserve-image-pull-policy: "true"
     spec:
       containers:
         - name: nora
