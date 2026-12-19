@@ -17,6 +17,8 @@ spec:
     metadata:
       labels:
         app: goaway
+      annotations:
+        platform.agrrh.com/preserve-image-pull-policy: "true"
     spec:
       initContainers:
         - name: copy-default-config
