@@ -19,6 +19,12 @@ spec:
           - resources:
               kinds:
                 - Pod
+      # Pods annotated with platform.agrrh.com/preserve-image-pull-policy: "true" keep their own imagePullPolicy
+      preconditions:
+        all:
+          - key: '{{ request.object.metadata.annotations."platform.agrrh.com/preserve-image-pull-policy" || "" }}'
+            operator: NotEquals
+            value: "true"
       mutate:
         foreach:
           - list: 'request.object.spec.containers[]'
