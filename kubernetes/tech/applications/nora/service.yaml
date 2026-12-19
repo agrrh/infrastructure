@@ -1,0 +1,18 @@
+---
+apiVersion: v1
+kind: Service
+
+metadata:
+  namespace: nora
+  name: nora
+  labels:
+    app: nora
+
+spec:
+  selector:
+    app: nora
+  ports:
+    - name: http
+      appProtocol: TCP
+      targetPort: 4000
+      port: 80

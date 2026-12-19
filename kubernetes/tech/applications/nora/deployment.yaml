@@ -1,0 +1,40 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: nora
+  namespace: nora
+  labels:
+    app: nora
+
+spec:
+  selector:
+    matchLabels:
+      app: nora
+  template:
+    metadata:
+      labels:
+        app: nora
+    spec:
+      containers:
+        - name: nora
+          image: getnora/nora:1.4.15
+          volumeMounts:
+            - name: nora-data
+              mountPath: /data
+          ports:
+            - name: http
+              containerPort: 4000
+              protocol: TCP
+          env:
+            - name: NORA_DOCKER_PROXIES
+              value: >-
+                https://registry-1.docker.io,
+                https://ghcr.io,
+                https://quay.io
+      volumes:
+        - name: nora-data
+          persistentVolumeClaim:
+            claimName: nora-data
+  replicas: 1
