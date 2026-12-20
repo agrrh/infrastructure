@@ -1,0 +1,63 @@
+---
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: paperclip
+  namespace: paperclip
+  labels:
+    app: paperclip
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: paperclip
+  template:
+    metadata:
+      labels:
+        app: paperclip
+    spec:
+      containers:
+        - name: main
+          image: ghcr.io/paperclipai/paperclip:2026.1214
+
+          env:
+            - name: HOST
+              value: 0.0.0.0
+            - name: PAPERCLIP_HOME
+              value: /paperclip
+            - name: PAPERCLIP_DEPLOYMENT_MODE
+              value: authenticated
+            - name: PAPERCLIP_DEPLOYMENT_EXPOSURE
+              value: public
+            - name: PAPERCLIP_PUBLIC_URL
+              value: https://paperclip.agrrh.com
+          envFrom:
+            - secretRef:
+                name: server-env
+                optional: false
+
+          ports:
+            - name: http
+              containerPort: 3100
+              protocol: TCP
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              # cpu: "500m"
+              memory: "1Gi"
+
+          volumeMounts:
+            - name: paperclip-data
+              mountPath: /paperclip
+
+      volumes:
+        - name: paperclip-data
+          persistentVolumeClaim:
+            claimName: paperclip-data
