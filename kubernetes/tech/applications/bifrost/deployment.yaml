@@ -1,0 +1,40 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: bifrost
+  namespace: bifrost
+  labels:
+    app: bifrost
+
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bifrost
+  template:
+    metadata:
+      labels:
+        app: bifrost
+    spec:
+      containers:
+        - name: bifrost
+          image: maximhq/bifrost:v2.9.2
+          env:
+            - name: TZ
+              value: Europe/Moscow
+            # NOTE: Токен нужен разово при сетапе с нуля
+            # - name: BIFROST_SETUP_TOKEN
+            #   value: ""
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          volumeMounts:
+            - name: bifrost-data
+              mountPath: /app/data
+      volumes:
+        - name: bifrost-data
+          persistentVolumeClaim:
+            claimName: bifrost-data
