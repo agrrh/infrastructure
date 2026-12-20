@@ -21,6 +21,9 @@ spec:
     helm:
       releaseName: postgres
       values: |
+        image:
+          repository: postgres
+          tag: "16.10"
         env:
           - name: POSTGRES_DB
             valueFrom:
