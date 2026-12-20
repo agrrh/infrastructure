@@ -20,6 +20,10 @@ spec:
       labels:
         app: paperclip
     spec:
+      # NOTE: relatively heavy load, dedicated node
+      nodeSelector:
+        kubernetes.io/hostname: idalgo
+
       containers:
         - name: main
           image: ghcr.io/paperclipai/paperclip:2026.1214
@@ -29,6 +33,8 @@ spec:
               value: 0.0.0.0
             - name: PAPERCLIP_HOME
               value: /paperclip
+            # NOTE: At first run, comment out following 2 variables to be able to claim instance ownership
+            #   PAPERCLIP_DEPLOYMENT_MODE, PAPERCLIP_DEPLOYMENT_EXPOSURE
             - name: PAPERCLIP_DEPLOYMENT_MODE
               value: authenticated
             - name: PAPERCLIP_DEPLOYMENT_EXPOSURE
@@ -47,11 +53,11 @@ spec:
 
           resources:
             requests:
-              cpu: "100m"
-              memory: "256Mi"
+              cpu: "500m"
+              memory: "512Mi"
             limits:
               # cpu: "500m"
-              memory: "1Gi"
+              memory: "4Gi"
 
           volumeMounts:
             - name: paperclip-data
