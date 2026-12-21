@@ -57,7 +57,7 @@ spec:
               memory: "512Mi"
             limits:
               # cpu: "500m"
-              memory: "4Gi"
+              memory: "8Gi"
 
           volumeMounts:
             - name: paperclip-data
