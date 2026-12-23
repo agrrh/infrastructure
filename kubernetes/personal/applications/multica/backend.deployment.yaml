@@ -27,6 +27,10 @@ spec:
         app: multica
         component: backend
     spec:
+      # Pin to the dedicated node, same convention as the paperclip app
+      nodeSelector:
+        kubernetes.io/hostname: idalgo
+
       containers:
         - name: main
           image: ghcr.io/multica-ai/multica-backend:v0.17.1

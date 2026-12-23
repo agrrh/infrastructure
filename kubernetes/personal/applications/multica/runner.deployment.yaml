@@ -28,6 +28,10 @@ spec:
         app: multica
         component: runner
     spec:
+      # Pin to the dedicated node, same convention as the paperclip app
+      nodeSelector:
+        kubernetes.io/hostname: idalgo
+
       containers:
         - name: daemon
           # Multica daemon + Codex CLI (community image, pinned daily tag).
