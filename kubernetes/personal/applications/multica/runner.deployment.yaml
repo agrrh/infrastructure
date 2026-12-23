@@ -1,0 +1,95 @@
+---
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: multica-runner
+  namespace: multica
+  labels:
+    app: multica
+    component: runner
+
+spec:
+  # The daemon registers a single runtime identity; do not scale up
+  replicas: 1
+
+  strategy:
+    # One daemon identity per runtime; avoid two daemons racing
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: multica
+      component: runner
+  template:
+    metadata:
+      labels:
+        app: multica
+        component: runner
+    spec:
+      containers:
+        - name: daemon
+          # Multica daemon + Codex CLI (community image, pinned daily tag).
+          # Keep the daemon CLI on the same release line as the backend image.
+          image: ghcr.io/sapk/multica-agent-codex:2026-12-22
+
+          # The image entrypoint starts a podman API service and then execs the CMD
+          # (`multica daemon start --foreground`). Prepend a one-time provisioning
+          # step: keep the daemon profile (~/.multica) and task workspaces on the
+          # PVC, log in with the PAT, and select the workspace on the first boot.
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -eu
+              # Daemon state and workspaces live on the PVC; ~/.multica is a
+              # symlink so it survives pod replacement (same runtime identity).
+              mkdir -p /multica/multica
+              mkdir -p "$HOME"
+              ln -sfn /multica/multica "$HOME/.multica"
+              if [ ! -f "$HOME/.multica/config.json" ]; then
+                multica login \
+                  --server-url "$MULTICA_SERVER_URL" \
+                  --token "$(cat /run/secrets/multica-token/token)"
+                multica workspace switch "$MULTICA_WORKSPACE_SLUG"
+              fi
+              exec /app/multica daemon start --foreground --no-auto-update
+
+          env:
+            # Backend the daemon connects to (in-cluster, plain HTTP)
+            - name: MULTICA_SERVER_URL
+              value: http://multica-backend.multica.svc.cluster.local:80
+            - name: MULTICA_APP_URL
+              value: https://multica.agrrh.com
+            # NOTE: set to the workspace slug created on first sign-in
+            - name: MULTICA_WORKSPACE_SLUG
+              value: multica
+            # Task workspaces on the PVC
+            - name: MULTICA_WORKSPACES_ROOT
+              value: /multica/workspaces
+            - name: DO_NOT_TRACK
+              value: "1"
+
+          volumeMounts:
+            - name: runner-data
+              mountPath: /multica
+            - name: runner-token
+              mountPath: /run/secrets/multica-token
+              readOnly: true
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "512Mi"
+            limits:
+              # cpu: "2000m"
+              memory: "4Gi"
+
+      volumes:
+        - name: runner-data
+          persistentVolumeClaim:
+            claimName: multica-runner-data
+        - name: runner-token
+          secret:
+            secretName: multica-runner

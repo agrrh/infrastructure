@@ -1,0 +1,29 @@
+---
+
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+
+metadata:
+  name: multica-http
+  namespace: multica
+
+spec:
+  entryPoints:
+    - web
+  routes:
+    - kind: Rule
+      match: Host(`multica.agrrh.com`)
+      middlewares:
+        - name: whitelist
+          namespace: kube-system
+      services:
+        - kind: Service
+          name: multica-frontend
+          namespace: multica
+          port: 80
+
+---
+
+# Same host: the frontend proxies /api, /ws, /health, /auth to the backend
+# (REMOTE_API_URL), so browsers only ever talk to the frontend service.
+# The daemon talks to the backend directly via the in-cluster Service.
