@@ -44,7 +44,7 @@ spec:
 
         storage:
           className: local-path
-          requestedSize: 5Gi
+          requestedSize: 10Gi
           accessModes:
             - ReadWriteOnce
 

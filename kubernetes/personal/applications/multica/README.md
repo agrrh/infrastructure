@@ -27,9 +27,10 @@ kubectl -n multica create secret generic postgres \
   --from-literal=password="$(openssl rand -hex 16)" \
   --dry-run=client -o yaml | kubeseal --format yaml > postgres.sealedsecret.yaml
 
-# Backend JWT signing secret
+# Backend JWT signing secret and database connection URL
 kubectl -n multica create secret generic multica-secrets \
   --from-literal=jwt-secret="$(openssl rand -hex 32)" \
+  --from-literal=database-url="postgres://multica:<password>@postgres.multica.svc.cluster.local:5432/multica?sslmode=disable" \
   --dry-run=client -o yaml | kubeseal --format yaml > multica-secrets.sealedsecret.yaml
 ```
 
