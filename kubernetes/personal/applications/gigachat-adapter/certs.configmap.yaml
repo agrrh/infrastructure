@@ -8,7 +8,7 @@ metadata:
   namespace: gigachat-adapter
 
 data:
-  mincifry-bundle.crt: >-
+  ca-bundle.crt: >-
     -----BEGIN CERTIFICATE-----
     MIIFwjCCA6qgAwIBAgICEAAwDQYJKoZIhvcNAQELBQAwcDELMAkGA1UEBhMCUlUx
     PzA9BgNVBAoMNlRoZSBNaW5pc3RyeSBvZiBEaWdpdGFsIERldmVsb3BtZW50IGFu

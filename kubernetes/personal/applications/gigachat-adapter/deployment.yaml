@@ -27,12 +27,12 @@ spec:
             - name: TODO_GIGACHAT_VERIFY_SSL_CERTS
               value: "False"
 
-            - name: GIGACHAt_CA_BUNDLE_FILE
-              value: /etc/ssl/custom/mincifry-bundle.crt
+            # - name: GIGACHAt_CA_BUNDLE_FILE
+            #   value: /etc/ssl/certs/ca-bundle.crt
             - name: SSL_CERT_FILE
-              value: /etc/ssl/custom/mincifry-bundle.crt
+              value: /etc/ssl/certs/ca-bundle.crt
             - name: REQUESTS_CA_BUNDLE
-              value: /etc/ssl/custom/mincifry-bundle.crt
+              value: /etc/ssl/certs/ca-bundle.crt
 
             - name: GIGACHAT_SCOPE
               value: GIGACHAT_API_PERS
