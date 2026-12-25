@@ -21,9 +21,3 @@ spec:
           name: multica-frontend
           namespace: multica
           port: 80
-
----
-
-# Same host: the frontend proxies /api, /ws, /health, /auth to the backend
-# (REMOTE_API_URL), so browsers only ever talk to the frontend service.
-# The daemon talks to the backend directly via the in-cluster Service.
