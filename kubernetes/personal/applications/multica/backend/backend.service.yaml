@@ -1,0 +1,21 @@
+---
+
+apiVersion: v1
+kind: Service
+
+metadata:
+  namespace: multica
+  name: multica-backend
+  labels:
+    app: multica
+    component: backend
+
+spec:
+  selector:
+    app: multica
+    component: backend
+  ports:
+    - name: http
+      appProtocol: TCP
+      targetPort: 8080
+      port: 80

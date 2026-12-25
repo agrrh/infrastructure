@@ -1,0 +1,100 @@
+---
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: multica-backend
+  namespace: multica
+  labels:
+    app: multica
+    component: backend
+
+spec:
+  replicas: 1
+
+  strategy:
+    # The image entrypoint runs DB migrations on boot; never run two pods at once
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: multica
+      component: backend
+  template:
+    metadata:
+      labels:
+        app: multica
+        component: backend
+    spec:
+      # Pin to the dedicated node, same convention as the paperclip app
+      nodeSelector:
+        kubernetes.io/hostname: idalgo
+
+      containers:
+        - name: main
+          image: ghcr.io/multica-ai/multica-backend:v0.17.1
+
+          env:
+            - name: PORT
+              value: "8080"
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: multica-secrets
+                  key: database-url
+            - name: JWT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: multica-secrets
+                  key: jwt-secret
+            - name: FRONTEND_ORIGIN
+              value: https://multica.agrrh.com
+            # No SMTP/Resend configured: verification codes are printed to backend logs
+            - name: DO_NOT_TRACK
+              value: "1"
+          envFrom:
+            - secretRef:
+                name: postgres
+
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+
+          # The entrypoint runs `migrate up` before starting the server,
+          # so the first boot can take a while
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              # cpu: "1000m"
+              memory: "2Gi"
+
+          volumeMounts:
+            - name: multica-uploads
+              mountPath: /app/data/uploads
+
+      volumes:
+        - name: multica-uploads
+          persistentVolumeClaim:
+            claimName: multica-uploads

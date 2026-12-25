@@ -1,0 +1,61 @@
+---
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: multica-frontend
+  namespace: multica
+  labels:
+    app: multica
+    component: frontend
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: multica
+      component: frontend
+  template:
+    metadata:
+      labels:
+        app: multica
+        component: frontend
+    spec:
+      containers:
+        - name: main
+          image: ghcr.io/multica-ai/multica-web:v0.17.1
+
+          env:
+            - name: HOSTNAME
+              value: 0.0.0.0
+            # Same-origin: the web app proxies /api, /ws, /health to the backend
+            - name: REMOTE_API_URL
+              value: http://multica-backend.multica.svc.cluster.local:80
+
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 10
+
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              # cpu: "500m"
+              memory: "1Gi"
