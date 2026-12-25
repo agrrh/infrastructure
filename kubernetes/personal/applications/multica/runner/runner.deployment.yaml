@@ -28,6 +28,7 @@ spec:
         app: multica
         component: runner
     spec:
+      hostnameOverride: runner-0
       # Pin to the dedicated node, same convention as the paperclip app
       nodeSelector:
         kubernetes.io/hostname: idalgo
@@ -50,9 +51,9 @@ spec:
               # Daemon state and workspaces live on the PVC; ~/.multica is a
               # symlink so it survives pod replacement (same runtime identity).
               mkdir -p /multica/multica
-              mkdir -p "$HOME"
-              ln -sfn /multica/multica "$HOME/.multica"
-              if [ ! -f "$HOME/.multica/config.json" ]; then
+              mkdir -p "${HOME}"
+              ln -sfn /multica/multica "${HOME}/.multica"
+              if [ "${MULTICA_LOGIN}" = "yes" ]; then
                 multica login \
                   --server-url "${MULTICA_SERVER_URL}" \
                   --token "${MULTICA_TOKEN}"
@@ -61,9 +62,11 @@ spec:
               exec /app/multica daemon start --foreground --no-auto-update
 
           env:
+            - name: MULTICA_LOGIN
+              value: "yes"
             # Backend the daemon connects to (in-cluster, plain HTTP)
             - name: MULTICA_SERVER_URL
-              value: http://multica-backend.multica.svc.cluster.local:80
+              value: http://multica-backend.multica.svc:80
             # Personal access token for the first sign-in, read from the
             # multica-runner Secret (the CLI picks up MULTICA_TOKEN itself)
             - name: MULTICA_TOKEN
