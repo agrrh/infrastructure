@@ -74,7 +74,7 @@ spec:
               value: https://multica.agrrh.com
             # NOTE: set to the workspace slug created on first sign-in
             - name: MULTICA_WORKSPACE_SLUG
-              value: multica
+              value: personal
             # Task workspaces on the PVC
             - name: MULTICA_WORKSPACES_ROOT
               value: /multica/workspaces
