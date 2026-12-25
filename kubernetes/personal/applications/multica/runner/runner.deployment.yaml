@@ -54,8 +54,9 @@ spec:
               ln -sfn /multica/multica "$HOME/.multica"
               if [ ! -f "$HOME/.multica/config.json" ]; then
                 multica login \
-                  --server-url "$MULTICA_SERVER_URL"
-                multica workspace switch "$MULTICA_WORKSPACE_SLUG"
+                  --server-url "${MULTICA_SERVER_URL}" \
+                  --token "${MULTICA_TOKEN}"
+                multica workspace switch "${MULTICA_WORKSPACE_SLUG}"
               fi
               exec /app/multica daemon start --foreground --no-auto-update
 
