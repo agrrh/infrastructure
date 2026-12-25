@@ -1,0 +1,61 @@
+---
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: gigachat-adapter
+  namespace: gigachat-adapter
+  labels:
+    app: gigachat-adapter
+
+spec:
+  replicas: 1
+
+  selector:
+    matchLabels:
+      app: gigachat-adapter
+  template:
+    metadata:
+      labels:
+        app: gigachat-adapter
+    spec:
+      containers:
+        - name: main
+          image: antonk0/gigachat-adapter:0.5.0
+          env:
+            - name: SSL_CERT_FILE
+              value: /etc/ssl/custom/mincifry-bundle.crt
+            - name: REQUESTS_CA_BUNDLE
+              value: /etc/ssl/custom/mincifry-bundle.crt
+
+            - name: SCOPE
+              value: GIGACHAT_API_PERS
+            - name: GIGACHAT_CREDENTIALS
+              valueFrom:
+                secretKeyRef:
+                  name: gigachat-adapter
+                  key: gigachat_credentials
+            - name: BEARER_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: gigachat-adapter
+                  key: bearer_token
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "64Mi"
+            limits:
+              # cpu: "500m"
+              memory: "128Mi"
+          ports:
+            - name: http
+              containerPort: 8000
+          volumeMounts:
+            - name: certs
+              mountPath: /etc/ssl/custom
+              readOnly: true
+      volumes:
+        - name: certs
+          configMap:
+            name: mincifry-certs
