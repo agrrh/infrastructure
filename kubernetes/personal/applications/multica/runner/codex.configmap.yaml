@@ -22,7 +22,6 @@ data:
     [model_providers.bifrost]
     name = "bifrost"
     base_url = "https://bifrost.agrrh.com/v1"
-    # Bifrost exposes the OpenAI Chat Completions API
-    wire_api = "chat"
+    wire_api = "responses"
     # API key is injected into the pod from the Secret
     env_key = "BIFROST_API_KEY"
