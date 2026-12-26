@@ -53,6 +53,23 @@ kubectl -n multica create secret generic multica-secrets \
 6. The runner pod logs in on first boot (state kept on the `multica-runner-data` PVC)
    and registers itself as a runtime. Check it under Team → Runtimes.
 
+## Chat channels (Slack / Mattermost)
+
+Multica can connect team chat channels on top of Slack-compatible messaging APIs:
+
+| Channel    | Compatibility                                            | Connection options                                  |
+|------------|----------------------------------------------------------|------------------------------------------------------|
+| Slack      | native API                                               | bot token (OAuth) or incoming webhook                |
+| Mattermost | Slack-compatible API (`chat.postMessage` and friends)    | PAT / bot token or incoming webhook                  |
+
+Notes:
+
+- Mattermost speaks the Slack API but is not identical: it uses PAT/BOT tokens
+  instead of OAuth, and interactive block formats differ slightly.
+- Channel credentials (tokens, webhooks) are stored in Multica's database via the
+  web UI, not in the manifests in this directory; nothing channel-related needs
+  to be added to `backend`/`runner` configuration here.
+
 ## Notes
 
 - The runner image `ghcr.io/sapk/multica-agent-codex` is a community image (Multica daemon
