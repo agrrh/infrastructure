@@ -28,7 +28,7 @@ spec:
         app: multica
         component: runner
     spec:
-      hostnameOverride: runner-0
+      hostname: runner-0
       # Pin to the dedicated node, same convention as the paperclip app
       nodeSelector:
         kubernetes.io/hostname: idalgo
