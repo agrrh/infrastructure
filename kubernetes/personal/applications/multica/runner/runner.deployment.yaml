@@ -85,6 +85,17 @@ spec:
             - name: DO_NOT_TRACK
               value: "1"
 
+            - name: OPENAI_BASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: multica-runner
+                  key: openai-base-url
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: multica-runner
+                  key: openai-token
+
           volumeMounts:
             - name: runner-data
               mountPath: /multica
