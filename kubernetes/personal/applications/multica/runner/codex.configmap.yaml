@@ -1,0 +1,28 @@
+---
+
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: multica-runner-codex
+  namespace: multica
+  labels:
+    app: multica
+    component: runner
+
+# Codex CLI configuration for the multica runner: all model traffic goes
+# through the in-house Bifrost gateway instead of api.openai.com.
+# Mounted into the runner Deployment (see runner.deployment.yaml) and
+# symlinked to ~/.codex/config.toml on startup.
+data:
+  config.toml: |
+    model_provider = "bifrost"
+    model = "basalt/Qwen4-35B-A3B"
+
+    [model_providers.bifrost]
+    name = "bifrost"
+    base_url = "https://bifrost.agrrh.com/v1"
+    # Bifrost exposes the OpenAI Chat Completions API
+    wire_api = "chat"
+    # API key is injected into the pod from the Secret
+    env_key = "BIFROST_API_KEY"

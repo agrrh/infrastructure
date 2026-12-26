@@ -42,7 +42,8 @@ spec:
           # The image entrypoint starts a podman API service and then execs the CMD
           # (`multica daemon start --foreground`). Prepend a one-time provisioning
           # step: keep the daemon profile (~/.multica) and task workspaces on the
-          # PVC, log in with the PAT, and select the workspace on the first boot.
+          # PVC, log in with the PAT, select the workspace on the first boot, and
+          # point the Codex CLI at the Bifrost gateway via the mounted config.
           command:
             - /bin/bash
             - -c
@@ -53,6 +54,11 @@ spec:
               mkdir -p /multica/multica
               mkdir -p "${HOME}"
               ln -sfn /multica/multica "${HOME}/.multica"
+              # Codex CLI reads ~/.codex/config.toml; the ConfigMap holds the
+              # Bifrost-routed config, symlink just the file so the rest of the
+              # profile (sessions, logs) stays writable.
+              mkdir -p "${HOME}/.codex"
+              ln -sfn /etc/multica/codex/config.toml "${HOME}/.codex/config.toml"
               if [ "${MULTICA_LOGIN}" = "yes" ]; then
                 multica login \
                   --server-url "${MULTICA_SERVER_URL}" \
@@ -85,11 +91,6 @@ spec:
             - name: DO_NOT_TRACK
               value: "1"
 
-            - name: BIFROST_BASE_URL
-              valueFrom:
-                secretKeyRef:
-                  name: multica-runner
-                  key: openai-base-url
             - name: BIFROST_API_KEY
               valueFrom:
                 secretKeyRef:
@@ -99,6 +100,9 @@ spec:
           volumeMounts:
             - name: runner-data
               mountPath: /multica
+            - name: codex-config
+              mountPath: /etc/multica/codex
+              readOnly: true
 
           resources:
             requests:
@@ -112,3 +116,6 @@ spec:
         - name: runner-data
           persistentVolumeClaim:
             claimName: multica-runner-data
+        - name: codex-config
+          configMap:
+            name: multica-runner-codex
