@@ -40,7 +40,7 @@ spec:
         - name: daemon
           # Multica daemon + Codex CLI (community image, pinned daily tag).
           # Keep the daemon CLI on the same release line as the backend image.
-          image: ghcr.io/sapk/multica-agent-codex:2026-12-22
+          image: ghcr.io/sapk/multica-agent-codex:2026-12-27
 
           # The image entrypoint starts a podman API service and then execs the CMD
           # (`multica daemon start --foreground`). Prepend a one-time provisioning

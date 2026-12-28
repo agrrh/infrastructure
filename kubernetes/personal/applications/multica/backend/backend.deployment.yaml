@@ -33,7 +33,7 @@ spec:
 
       containers:
         - name: main
-          image: ghcr.io/multica-ai/multica-backend:v0.17.1
+          image: ghcr.io/multica-ai/multica-backend:v0.18.0
 
           env:
             - name: PORT

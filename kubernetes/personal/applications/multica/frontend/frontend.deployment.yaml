@@ -25,7 +25,7 @@ spec:
     spec:
       containers:
         - name: main
-          image: ghcr.io/multica-ai/multica-web:v0.17.1
+          image: ghcr.io/multica-ai/multica-web:v0.18.0
 
           env:
             - name: HOSTNAME
