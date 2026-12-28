@@ -13,7 +13,7 @@ metadata:
 
 spec:
   # The daemon registers a single runtime identity; do not scale up
-  replicas: 1
+  replicas: 0
 
   strategy:
     # One daemon identity per runtime; avoid two daemons racing
