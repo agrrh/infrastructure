@@ -1,0 +1,20 @@
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: codex-personal-muse-data
+  namespace: multica-runners
+  labels:
+    app: multica
+    component: runner
+    instance: codex-personal-muse
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: local-path
