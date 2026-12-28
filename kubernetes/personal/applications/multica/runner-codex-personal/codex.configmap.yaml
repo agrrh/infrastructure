@@ -4,7 +4,7 @@ apiVersion: v1
 kind: ConfigMap
 
 metadata:
-  name: multica-runner-codex
+  name: multica-runner-codex-personal
   namespace: multica
   labels:
     app: multica
@@ -17,7 +17,7 @@ metadata:
 data:
   config.toml: |
     model_provider = "bifrost"
-    model = "basalt/Qwen4-35B-A3B"
+    model = "zealot-basalt/Qwen4-35B-A3B"
 
     [model_providers.bifrost]
     name = "bifrost"

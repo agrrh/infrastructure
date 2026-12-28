@@ -4,11 +4,12 @@ apiVersion: apps/v1
 kind: Deployment
 
 metadata:
-  name: multica-runner
+  name: multica-runner-codex-personal
   namespace: multica
   labels:
     app: multica
     component: runner
+    instance: codex-personal
 
 spec:
   # The daemon registers a single runtime identity; do not scale up
@@ -22,13 +23,15 @@ spec:
     matchLabels:
       app: multica
       component: runner
+      instance: codex-personal
   template:
     metadata:
       labels:
         app: multica
         component: runner
+        instance: codex-personal
     spec:
-      hostname: runner-0
+      hostname: runner-codex-personal-0
       # Pin to the dedicated node, same convention as the paperclip app
       nodeSelector:
         kubernetes.io/hostname: idalgo
@@ -78,7 +81,7 @@ spec:
             - name: MULTICA_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: multica-runner
+                  name: multica-runner-codex-personal
                   key: token
             - name: MULTICA_APP_URL
               value: https://multica.agrrh.com
@@ -94,7 +97,7 @@ spec:
             - name: BIFROST_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: multica-runner
+                  name: multica-runner-codex-personal
                   key: openai-token
 
           volumeMounts:
@@ -115,7 +118,7 @@ spec:
       volumes:
         - name: runner-data
           persistentVolumeClaim:
-            claimName: multica-runner-data
+            claimName: multica-runner-codex-personal-data
         - name: codex-config
           configMap:
-            name: multica-runner-codex
+            name: multica-runner-codex-personal
