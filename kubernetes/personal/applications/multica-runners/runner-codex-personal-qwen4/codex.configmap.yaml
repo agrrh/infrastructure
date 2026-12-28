@@ -4,11 +4,12 @@ apiVersion: v1
 kind: ConfigMap
 
 metadata:
-  name: multica-runner-codex-personal
-  namespace: multica
+  name: codex-personal-qwen4
+  namespace: multica-runners
   labels:
     app: multica
     component: runner
+    instance: codex-personal-qwen4
 
 # Codex CLI configuration for the multica runner: all model traffic goes
 # through the in-house Bifrost gateway instead of api.openai.com.

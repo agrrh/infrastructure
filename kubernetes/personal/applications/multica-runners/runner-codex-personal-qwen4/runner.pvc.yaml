@@ -4,17 +4,17 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 
 metadata:
-  name: multica-runner-codex-personal-data
-  namespace: multica
+  name: codex-personal-qwen4-data
+  namespace: multica-runners
   labels:
     app: multica
     component: runner
-    instance: codex-personal
+    instance: codex-personal-qwen4
 
 spec:
   accessModes:
     - ReadWriteOnce
   resources:
     requests:
-      storage: 20Gi
+      storage: 10Gi
   storageClassName: local-path
