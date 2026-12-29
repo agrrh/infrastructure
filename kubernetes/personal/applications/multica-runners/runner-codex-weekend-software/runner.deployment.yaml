@@ -1,0 +1,124 @@
+---
+
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: codex-weekend-software
+  namespace: multica-runners
+  labels:
+    app: multica
+    component: runner
+    instance: codex-weekend-software
+
+spec:
+  # The daemon registers a single runtime identity; do not scale up
+  replicas: 0
+
+  strategy:
+    # One daemon identity per runtime; avoid two daemons racing
+    type: Recreate
+
+  selector:
+    matchLabels:
+      app: multica
+      component: runner
+      instance: codex-weekend-software
+  template:
+    metadata:
+      labels:
+        app: multica
+        component: runner
+        instance: codex-weekend-software
+    spec:
+      hostname: codex-weekend-software
+      # Pin to the dedicated node, same convention as the paperclip app
+      nodeSelector:
+        kubernetes.io/hostname: idalgo
+
+      containers:
+        - name: daemon
+          # Multica daemon + Codex CLI (community image, pinned daily tag).
+          # Keep the daemon CLI on the same release line as the backend image.
+          image: ghcr.io/sapk/multica-agent-codex:2026-12-27
+
+          # The image entrypoint starts a podman API service and then execs the CMD
+          # (`multica daemon start --foreground`). Prepend a one-time provisioning
+          # step: keep the daemon profile (~/.multica) and task workspaces on the
+          # PVC, log in with the PAT, select the workspace on the first boot, and
+          # point the Codex CLI at the Bifrost gateway via the mounted config.
+          command:
+            - /bin/bash
+            - -c
+            - |
+              set -eu
+              # Daemon state and workspaces live on the PVC; ~/.multica is a
+              # symlink so it survives pod replacement (same runtime identity).
+              mkdir -p /multica/multica
+              mkdir -p "${HOME}"
+              ln -sfn /multica/multica "${HOME}/.multica"
+              # Codex CLI reads ~/.codex/config.toml; the ConfigMap holds the
+              # Bifrost-routed config, symlink just the file so the rest of the
+              # profile (sessions, logs) stays writable.
+              mkdir -p "${HOME}/.codex"
+              ln -sfn /etc/multica/codex/config.toml "${HOME}/.codex/config.toml"
+              if [ "${MULTICA_LOGIN}" = "yes" ]; then
+                multica login \
+                  --server-url "${MULTICA_SERVER_URL}" \
+                  --token "${MULTICA_TOKEN}"
+                multica workspace switch "${MULTICA_WORKSPACE_SLUG}"
+              fi
+              exec /app/multica daemon start --foreground --no-auto-update
+
+          env:
+            - name: MULTICA_LOGIN
+              value: "yes"
+            # Backend the daemon connects to (in-cluster, plain HTTP)
+            - name: MULTICA_SERVER_URL
+              value: http://multica-backend.multica.svc:80
+            # Personal access token for the first sign-in, read from the
+            # multica-runner Secret (the CLI picks up MULTICA_TOKEN itself)
+            - name: MULTICA_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: codex-weekend-software
+                  key: token
+            - name: MULTICA_APP_URL
+              value: https://multica.agrrh.com
+            # NOTE: set to the workspace slug created on first sign-in
+            - name: MULTICA_WORKSPACE_SLUG
+              value: weekend-software
+            # Task workspaces on the PVC
+            - name: MULTICA_WORKSPACES_ROOT
+              value: /multica/workspaces
+            - name: DO_NOT_TRACK
+              value: "1"
+
+            - name: BIFROST_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: codex-weekend-software
+                  key: openai-token
+
+          volumeMounts:
+            - name: runner-data
+              mountPath: /multica
+            - name: codex-config
+              mountPath: /etc/multica/codex
+              readOnly: true
+
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "1Gi"
+            limits:
+              # cpu: "2000m"
+              memory: "6Gi"
+
+      volumes:
+        - name: runner-data
+          persistentVolumeClaim:
+            claimName: codex-weekend-software-data
+        - name: codex-config
+          configMap:
+            name: codex-weekend-software

@@ -1,0 +1,20 @@
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: codex-weekend-software-data
+  namespace: multica-runners
+  labels:
+    app: multica
+    component: runner
+    instance: codex-weekend-software
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: local-path
