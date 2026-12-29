@@ -18,7 +18,7 @@ metadata:
 data:
   config.toml: |
     model_provider = "bifrost"
-    model = "zealot-basalt/Qwen4-35B-A3B"
+    model = "oldy-basalt/Muse-Glimmer-1.5-30B-STQ-3.00bpw-Attn3.50"
 
     [model_providers.bifrost]
     name = "bifrost"
