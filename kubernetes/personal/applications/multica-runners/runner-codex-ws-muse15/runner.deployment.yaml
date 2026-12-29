@@ -4,12 +4,12 @@ apiVersion: apps/v1
 kind: Deployment
 
 metadata:
-  name: codex-kisovna
+  name: codex-weekend-software
   namespace: multica-runners
   labels:
     app: multica
     component: runner
-    instance: codex-kisovna
+    instance: codex-weekend-software
 
 spec:
   # The daemon registers a single runtime identity; do not scale up
@@ -23,15 +23,15 @@ spec:
     matchLabels:
       app: multica
       component: runner
-      instance: codex-kisovna
+      instance: codex-weekend-software
   template:
     metadata:
       labels:
         app: multica
         component: runner
-        instance: codex-kisovna
+        instance: codex-weekend-software
     spec:
-      hostname: codex-kisovna
+      hostname: codex-weekend-software
       # Pin to the dedicated node, same convention as the paperclip app
       nodeSelector:
         kubernetes.io/hostname: idalgo
@@ -81,13 +81,13 @@ spec:
             - name: MULTICA_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: codex-kisovna
+                  name: codex-weekend-software
                   key: token
             - name: MULTICA_APP_URL
               value: https://multica.agrrh.com
             # NOTE: set to the workspace slug created on first sign-in
             - name: MULTICA_WORKSPACE_SLUG
-              value: kisovna
+              value: weekend-software
             # Task workspaces on the PVC
             - name: MULTICA_WORKSPACES_ROOT
               value: /multica/workspaces
@@ -97,7 +97,7 @@ spec:
             - name: BIFROST_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: codex-kisovna
+                  name: codex-weekend-software
                   key: openai-token
 
           volumeMounts:
@@ -118,7 +118,7 @@ spec:
       volumes:
         - name: runner-data
           persistentVolumeClaim:
-            claimName: codex-kisovna-data
+            claimName: codex-weekend-software-data
         - name: codex-config
           configMap:
-            name: codex-kisovna
+            name: codex-weekend-software
