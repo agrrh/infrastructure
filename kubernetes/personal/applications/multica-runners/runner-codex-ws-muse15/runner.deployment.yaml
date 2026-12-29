@@ -4,12 +4,12 @@ apiVersion: apps/v1
 kind: Deployment
 
 metadata:
-  name: codex-weekend-software
+  name: codex-weekend-software-muse15
   namespace: multica-runners
   labels:
     app: multica
     component: runner
-    instance: codex-weekend-software
+    instance: codex-weekend-software-muse15
 
 spec:
   # The daemon registers a single runtime identity; do not scale up
@@ -23,15 +23,15 @@ spec:
     matchLabels:
       app: multica
       component: runner
-      instance: codex-weekend-software
+      instance: codex-weekend-software-muse15
   template:
     metadata:
       labels:
         app: multica
         component: runner
-        instance: codex-weekend-software
+        instance: codex-weekend-software-muse15
     spec:
-      hostname: codex-weekend-software
+      hostname: codex-weekend-software-muse15
       # Pin to the dedicated node, same convention as the paperclip app
       nodeSelector:
         kubernetes.io/hostname: idalgo
@@ -81,7 +81,7 @@ spec:
             - name: MULTICA_TOKEN
               valueFrom:
                 secretKeyRef:
-                  name: codex-weekend-software
+                  name: codex-weekend-software-muse15
                   key: token
             - name: MULTICA_APP_URL
               value: https://multica.agrrh.com
@@ -97,7 +97,7 @@ spec:
             - name: BIFROST_API_KEY
               valueFrom:
                 secretKeyRef:
-                  name: codex-weekend-software
+                  name: codex-weekend-software-muse15
                   key: openai-token
 
           volumeMounts:
@@ -118,7 +118,7 @@ spec:
       volumes:
         - name: runner-data
           persistentVolumeClaim:
-            claimName: codex-weekend-software-data
+            claimName: codex-weekend-software-muse15-data
         - name: codex-config
           configMap:
-            name: codex-weekend-software
+            name: codex-weekend-software-muse15
