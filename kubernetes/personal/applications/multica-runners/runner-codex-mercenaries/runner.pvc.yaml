@@ -1,0 +1,20 @@
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+
+metadata:
+  name: codex-mercenaries-data
+  namespace: multica-runners
+  labels:
+    app: multica
+    component: runner
+    instance: codex-mercenaries
+
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 10Gi
+  storageClassName: local-path
